@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Carrera</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: #0a0c0f;
+            color: #f1f5f9;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 18px 26px;
+            gap: 14px;
+        }
+
+        /* Encabezado */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #12161c;
+            border: 1px solid #222934;
+            border-left: 6px solid #e8590c;
+            padding: 14px 22px;
+            flex-shrink: 0;
+            gap: 20px;
+        }
+        .title-group h1 {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .title-group h1:hover {
+            color: #ffa94d;
+        }
+        .title-input {
+            background: #0a0c0f;
+            color: #ffffff;
+            border: 1px solid #e8590c;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            width: 420px;
+            max-width: 100%;
+            display: none;
+        }
+        .meta-row {
+            margin-top: 6px;
+            font-size: 1rem;
+            color: #94a3b8;
+            font-variant-numeric: tabular-nums;
+        }
+        .meta-row strong {
+            color: #f8fafc;
+        }
+        .sep {
+            margin: 0 12px;
+            color: #334155;
+        }
+
+        .header-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        /* Botones compactos y discretos */
+        .mini-controls-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .mini-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .btn-mini-discreto {
+            background-color: #171c24;
+            color: #94a3b8;
+            border: 1px solid #2a3342;
+            padding: 4px 9px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+        }
+        .btn-mini-discreto:hover {
+            background-color: #222a36;
+            color: #f8fafc;
+            border-color: #475569;
+        }
+        .btn-mini-start {
+            background-color: rgba(43, 138, 62, 0.25);
+            color: #8ce99a;
+            border: 1px solid #2f9e44;
+        }
+        .btn-mini-start:hover {
+            background-color: rgba(43, 138, 62, 0.4);
+            color: #ffffff;
+        }
+        .btn-mini-cancel {
+            background-color: rgba(158, 27, 36, 0.28);
+            color: #ffa8a8;
+            border: 1px solid #e03131;
+        }
+        .btn-mini-cancel:hover {
+            background-color: rgba(158, 27, 36, 0.45);
+            color: #ffffff;
+        }
+        .btn-reveal-mini {
+            display: none;
+            background-color: #141920;
+            color: #64748b;
+            border: 1px solid #252e3b;
+            padding: 3px 8px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+            opacity: 0.45;
+            transition: opacity 0.15s ease;
+        }
+        .btn-reveal-mini:hover {
+            opacity: 1;
+            color: #e2e8f0;
+        }
+
+        .split-wrap {
+            position: relative;
+        }
+        .split-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            right: 0;
+            min-width: 220px;
+            background-color: #12161c;
+            border: 1px solid #334155;
+            z-index: 70;
+        }
+        .split-menu button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            color: #e2e8f0;
+            border: none;
+            border-bottom: 1px solid #1d2430;
+            padding: 8px 11px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .split-menu button:last-child {
+            border-bottom: none;
+        }
+        .split-menu button:hover {
+            background-color: #1d2532;
+            color: #ffa94d;
+        }
+
+        .clocks {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+        .clock-box {
+            text-align: right;
+        }
+        .clock-lbl {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8b949e;
+        }
+        .clock-lbl-sm {
+            font-size: 0.65rem;
+        }
+        .clock-num {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.15;
+        }
+        .c-vuelta {
+            font-size: 2.15rem;
+            color: #74c0fc;
+        }
+        .c-hora {
+            font-size: 1.3rem;
+            color: #cbd5e1;
+        }
+
+        /* Aviso de salida próxima */
+        .staging-banner {
+            display: none;
+            background-color: #291706;
+            border: 1px solid #d97706;
+            border-left: 6px solid #f59f00;
+            color: #fef3c7;
+            padding: 12px 20px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+
+        /* Aviso de carrera finalizada por DNF general */
+        .finished-banner {
+            display: none;
+            background-color: #261014;
+            border: 1px solid #e03131;
+            border-left: 6px solid #fa5252;
+            color: #ffe3e3;
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            flex-shrink: 0;
+        }
+
+        /* Tabla principal */
+        .table-wrap {
+            flex: 1;
+            background-color: #12161c;
+            border: 1px solid #222934;
+            overflow-y: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: #171c24;
+            color: #8b949e;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 14px 18px;
+            text-align: left;
+            border-bottom: 1px solid #28313f;
+        }
+        thead th.num, tbody td.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        tbody tr {
+            border-bottom: 1px solid #1b212b;
+        }
+        tbody td {
+            padding: 15px 18px;
+            font-size: 1.25rem;
+            vertical-align: middle;
+        }
+
+        .mono {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+        .dorsal {
+            color: #94a3b8;
+        }
+        .nombre {
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        /* Resaltado cuando llega un corredor */
+        .row-new {
+            background-color: #132a1c !important;
+            box-shadow: inset 6px 0 0 #40c057;
+        }
+        .lamp-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: 12px;
+            padding: 2px 8px;
+            background-color: #2b8a3e;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            vertical-align: middle;
+        }
+        .lamp {
+            width: 8px;
+            height: 8px;
+            background-color: #ffffff;
+            animation: blink 0.45s infinite alternate;
+        }
+        @keyframes blink {
+            from { opacity: 0.15; }
+            to { opacity: 1; }
+        }
+
+        /* Estados */
+        .st {
+            display: inline-block;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+        .st-espera {
+            background-color: rgba(148, 163, 184, 0.16);
+            color: #cbd5e1;
+            border: 1px solid #64748b;
+        }
+        .st-corriendo {
+            background-color: rgba(232, 89, 12, 0.2);
+            color: #ffa94d;
+            border: 1px solid #e8590c;
+        }
+        .st-descanso {
+            background-color: rgba(64, 192, 87, 0.18);
+            color: #69db7c;
+            border: 1px solid #2f9e44;
+        }
+        .st-eliminado {
+            background-color: rgba(250, 82, 82, 0.18);
+            color: #ff8787;
+            border: 1px solid #e03131;
+        }
+
+        /* Descanso */
+        .rest {
+            display: inline-block;
+            padding: 5px 12px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-weight: 700;
+            font-size: 1.18rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .rest-ok {
+            background-color: rgba(64, 192, 87, 0.22);
+            color: #69db7c;
+            border: 1px solid #2f9e44;
+        }
+        .rest-low {
+            background-color: rgba(250, 82, 82, 0.28);
+            color: #ff8787;
+            border: 1px solid #fa5252;
+            animation: pulseRed 0.8s infinite alternate;
+        }
+        @keyframes pulseRed {
+            from { opacity: 0.72; }
+            to { opacity: 1; }
+        }
+        .muted {
+            color: #475569;
+            font-family: 'Consolas', monospace;
+        }
+
+        /* Mensaje breve en esquina */
+        .toast-mini {
+            position: fixed;
+            bottom: 34px;
+            right: 8px;
+            z-index: 45;
+            background-color: #12161c;
+            border: 1px solid #2f9e44;
+            color: #8ce99a;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 5px 9px;
+            display: none;
+        }
+
+        /* Ventana pequeña en esquina para anotar DNF voluntario */
+        .dnf-corner-box {
+            position: fixed;
+            bottom: 34px;
+            right: 8px;
+            z-index: 46;
+            display: none;
+            align-items: center;
+            gap: 4px;
+            background-color: #181012;
+            border: 1px solid #e03131;
+            padding: 4px 6px;
+        }
+        .dnf-corner-box span {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #ffa8a8;
+            text-transform: uppercase;
+        }
+        .dnf-corner-box input {
+            width: 54px;
+            background: #0a0c0f;
+            border: 1px solid #495057;
+            color: #ffffff;
+            font-family: 'Consolas', monospace;
+            font-size: 0.76rem;
+            padding: 2px 5px;
+            text-align: center;
+        }
+        .dnf-corner-box button {
+            background-color: #c92a2a;
+            color: #ffffff;
+            border: none;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 7px;
+            cursor: pointer;
+        }
+        .dnf-corner-box .dnf-x {
+            background-color: #252b34;
+            color: #cbd5e1;
+        }
+
+        /* Controles discretos en esquina inferior derecha */
+        .corner-box {
+            position: fixed;
+            bottom: 6px;
+            right: 6px;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            background-color: #11151c;
+            border: 1px solid #242c37;
+            padding: 2px 4px;
+            opacity: 0.22;
+            transition: opacity 0.15s ease;
+        }
+        .corner-box:hover,
+        .corner-box:focus-within {
+            opacity: 0.95;
+        }
+        .corner-box input {
+            width: 46px;
+            background: #0a0c0f;
+            border: 1px solid #2c3542;
+            color: #f1f5f9;
+            font-family: 'Consolas', monospace;
+            font-size: 0.74rem;
+            padding: 2px 4px;
+            text-align: center;
+        }
+        .corner-box input:focus {
+            outline: none;
+            border-color: #e8590c;
+        }
+        .corner-box input::-webkit-outer-spin-button,
+        .corner-box input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .corner-box button {
+            background-color: #e8590c;
+            color: #ffffff;
+            border: none;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            cursor: pointer;
+        }
+        .corner-box .c-btn {
+            background-color: #1e2530;
+            color: #94a3b8;
+        }
+
+        /* Barra inferior cuando está en modo proyección para público */
+        .projection-restore-bar {
+            display: none;
+            position: fixed;
+            bottom: 8px;
+            right: 10px;
+            z-index: 55;
+            background-color: #12161c;
+            border: 1px solid #334155;
+            padding: 4px 8px;
+            gap: 6px;
+            align-items: center;
+            opacity: 0.5;
+            transition: opacity 0.15s ease;
+        }
+        .projection-restore-bar:hover {
+            opacity: 1;
+        }
+        .projection-restore-bar button {
+            background-color: #1e2530;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+
+        /* Modal emergente para PIN 195 */
+        .pin-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .pin-modal {
+            background-color: #12161c;
+            border: 1px solid #334155;
+            border-top: 4px solid #e8590c;
+            padding: 22px 26px;
+            width: 320px;
+            max-width: 92%;
+        }
+        .pin-modal h2 {
+            margin: 0 0 8px 0;
+            font-size: 1.15rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .pin-modal p {
+            margin: 0 0 14px 0;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        .pin-modal input {
+            width: 100%;
+            background-color: #0a0c0f;
+            border: 1px solid #334155;
+            color: #ffffff;
+            font-family: 'Consolas', monospace;
+            font-size: 1.3rem;
+            letter-spacing: 4px;
+            text-align: center;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+        .pin-error {
+            min-height: 18px;
+            font-size: 0.82rem;
+            color: #ff8787;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .pin-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        .pin-actions button {
+            padding: 8px 14px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+        .pin-cancel-btn {
+            background-color: #252d3a;
+            color: #cbd5e1;
+        }
+        .pin-confirm-btn {
+            background-color: #e8590c;
+            color: #ffffff;
+        }
+
+        /* Modal para agregar o eliminar corredores */
+        .runners-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 90;
+        }
+        .runners-modal {
+            background-color: #12161c;
+            border: 1px solid #334155;
+            border-top: 4px solid #e8590c;
+            padding: 22px 26px;
+            width: 480px;
+            max-width: 94%;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .runners-modal h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .add-runner-row {
+            display: flex;
+            gap: 8px;
+        }
+        .add-runner-row input {
+            background-color: #0a0c0f;
+            border: 1px solid #334155;
+            color: #ffffff;
+            padding: 8px 10px;
+            font-size: 0.92rem;
+        }
+        .add-runner-row input[type="number"] {
+            width: 90px;
+            font-family: 'Consolas', monospace;
+        }
+        .add-runner-row input[type="text"] {
+            flex: 1;
+        }
+        .btn-add-draft {
+            background-color: #2b8a3e;
+            color: #ffffff;
+            border: none;
+            padding: 8px 14px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .runners-list-box {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #222934;
+            background-color: #0d1015;
+            max-height: 260px;
+        }
+        .runner-draft-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 12px;
+            border-bottom: 1px solid #1a2029;
+            font-size: 0.95rem;
+        }
+        .runner-draft-item:last-child {
+            border-bottom: none;
+        }
+        .btn-del-draft {
+            background-color: #9e1b24;
+            color: #ffffff;
+            border: none;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .runners-msg {
+            min-height: 18px;
+            font-size: 0.82rem;
+            color: #ff8787;
+            font-weight: 700;
+        }
+        .runners-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        .runners-footer button {
+            padding: 8px 14px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="screen">
+        <header class="topbar">
+            <div class="title-group">
+                <h1 id="titulo-display" onclick="activarEdicionTitulo()" title="Clic para cambiar título">Control de Carrera</h1>
+                <input type="text" id="titulo-input" class="title-input" maxlength="60" onkeydown="manejarTeclaTitulo(event)" onblur="guardarTitulo()">
+                <div class="meta-row">
+                    <span>Estado: <strong id="estado-carrera-txt">EN ESPERA</strong></span>
+                    <span class="sep">|</span>
+                    <span>Vuelta <strong id="vuelta-global">0</strong></span>
+                    <span class="sep">|</span>
+                    <span>Líder: <strong id="lider-global">0 vts</strong></span>
+                    <span class="sep">|</span>
+                    <span>Activos: <strong id="activos-global">0</strong></span>
+                    <span class="sep">|</span>
+                    <span>6.706 km</span>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="mini-controls-bar" id="mini-controls-bar">
+                    <div class="mini-controls" id="mini-controls">
+                        <button id="btn-carrera" class="btn-mini-discreto btn-mini-start" onclick="abrirModalPinCarrera()">Iniciar Carrera</button>
+                        <button class="btn-mini-discreto" onclick="alternarPantallaCompleta()">Pantalla Completa</button>
+                        <div class="split-wrap">
+                            <button class="btn-mini-discreto" onclick="alternarMenuDividir(event)">Dividir pantalla para presentación</button>
+                            <div class="split-menu" id="split-menu">
+                                <button onclick="abrirVentanaOperador()">Abrir ventana de control (Operador)</button>
+                                <button onclick="abrirVentanaMasCorredores()">Abrir ventana de más corredores</button>
+                            </div>
+                        </div>
+                        <button class="btn-mini-discreto" onclick="ocultarTresBotones(true)" title="Ocultar solo estos tres botones">Ocultar Controles</button>
+                    </div>
+                    <button id="btn-reveal-mini" class="btn-reveal-mini" onclick="ocultarTresBotones(false)" title="Mostrar botones de carrera, pantalla completa y dividir pantalla">Mostrar Controles</button>
+                </div>
+
+                <div class="clocks">
+                    <div class="clock-box">
+                        <span class="clock-lbl">Vuelta en curso</span>
+                        <span class="clock-num c-vuelta" id="tiempo-vuelta">00:00</span>
+                    </div>
+                    <div class="clock-box">
+                        <span class="clock-lbl clock-lbl-sm">Hora</span>
+                        <span class="clock-num c-hora" id="reloj">00:00:00</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="staging-banner" id="banner-alistamiento"></div>
+        <div class="finished-banner" id="banner-finalizada">CARRERA FINALIZADA: Todos los corredores están en DNF. Cronómetros pausados.</div>
+
+        <main class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dorsal</th>
+                        <th>Corredor</th>
+                        <th>Estado</th>
+                        <th class="num">Km / Vueltas</th>
+                        <th class="num">Último Tiempo</th>
+                        <th class="num">Descanso</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-corredores"></tbody>
+            </table>
+        </main>
+    </div>
+
+    <div class="toast-mini" id="toast-mini"></div>
+
+    <div class="dnf-corner-box" id="dnf-box">
+        <span>DNF #</span>
+        <input type="number" id="dnf-dorsal-input" placeholder="101" onkeydown="manejarTeclaDnf(event)">
+        <button onclick="confirmarDnfEsquina()">OK</button>
+        <button class="dnf-x" onclick="cerrarDnfEsquina()">X</button>
+    </div>
+
+    <div class="corner-box" id="corner-box" title="Dorsal + Enter">
+        <input type="number" id="input-dorsal" placeholder="#" autofocus>
+        <button onclick="registrarDesdeBoton()">OK</button>
+        <button class="c-btn" onclick="abrirModalCorredores()" title="Menú de corredores">Menú</button>
+        <button class="c-btn" onclick="activarEdicionTitulo()" title="Cambiar título">Título</button>
+        <button class="c-btn" onclick="deshacerUltimaLlegada()" title="Deshacer última llegada">Undo</button>
+        <button class="c-btn" onclick="abrirDnfEsquina()" title="Marcar retiro voluntario (DNF)">DNF</button>
+        <button class="c-btn" onclick="forzarSiguienteHora()" title="Simular cambio de hora">+1H</button>
+        <button class="c-btn" onclick="exportarCSV()" title="Exportar resultados CSV">CSV</button>
+    </div>
+
+    <div class="projection-restore-bar" id="projection-restore-bar">
+        <button onclick="alternarPantallaCompleta()">Pantalla Completa</button>
+        <button onclick="regresarANormalidad()">Salir de Proyección</button>
+    </div>
+
+    <!-- Modal para agregar o eliminar corredores -->
+    <div class="runners-modal-backdrop" id="runners-modal">
+        <div class="runners-modal">
+            <h2>Agregar corredores</h2>
+            <div class="add-runner-row">
+                <input type="number" id="draft-dorsal" placeholder="Dorsal" onkeydown="manejarTeclaDraft(event)">
+                <input type="text" id="draft-nombre" placeholder="Nombre del corredor" onkeydown="manejarTeclaDraft(event)">
+                <button class="btn-add-draft" onclick="agregarCorredorBorrador()">Agregar</button>
+            </div>
+            <div class="runners-list-box" id="runners-draft-list"></div>
+            <div class="runners-msg" id="runners-msg"></div>
+            <div class="runners-footer">
+                <button class="pin-cancel-btn" onclick="cerrarModalCorredores()">Cancelar</button>
+                <button class="pin-confirm-btn" onclick="solicitarPinParaCorredores()">Confirmar con PIN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ventana emergente de PIN 195 -->
+    <div class="pin-modal-backdrop" id="pin-modal">
+        <div class="pin-modal">
+            <h2 id="pin-modal-titulo">Iniciar Carrera</h2>
+            <p id="pin-modal-desc">Escribe el PIN para confirmar.</p>
+            <input type="password" inputmode="numeric" id="pin-input" maxlength="6" placeholder="PIN" onkeydown="manejarTeclaPin(event)">
+            <div class="pin-error" id="pin-error"></div>
+            <div class="pin-actions">
+                <button class="pin-cancel-btn" onclick="cerrarModalPin()">Cerrar</button>
+                <button class="pin-confirm-btn" onclick="validarPin()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DISTANCIA_VUELTA = 6.706;
+        const PIN_ACCESO = "195";
+        const STORAGE_KEY = "by_proy_estado_v3";
+        const CHANNEL_NAME = "by_proy_canal_v3";
+        const canal = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+        const datosIniciales = [
+            { dorsal: 101, nombre: "Carlos Ruiz", estado: "espera", vueltas: 0, ultimoStr: "-", llegadaTs: null, recienteHasta: 0 },
+            { dorsal: 102, nombre: "Ana Gómez", estado: "espera", vueltas: 0, ultimoStr: "-", llegadaTs: null, recienteHasta: 0 },
+            { dorsal: 103, nombre: "Luis Méndez", estado: "espera", vueltas: 0, ultimoStr: "-", llegadaTs: null, recienteHasta: 0 },
+            { dorsal: 104, nombre: "Sofía Castro", estado: "espera", vueltas: 0, ultimoStr: "-", llegadaTs: null, recienteHasta: 0 },
+            { dorsal: 105, nombre: "Diego Torres", estado: "espera", vueltas: 0, ultimoStr: "-", llegadaTs: null, recienteHasta: 0 }
+        ];
+
+        let tituloEvento = "Control de Carrera";
+        let carreraActiva = false;
+        let carreraFinalizada = false;
+        let corredores = datosIniciales.map(d => ({ ...d }));
+        let vueltaActual = 0;
+        let historialLlegadas = [];
+        let ultimaHoraProcesada = new Date().getHours();
+        let pausaTs = null;
+        let tiempoVueltaCongelado = "00:00";
+        let modoProyeccionPublico = false;
+        let tresBotonesOcultos = false;
+
+        let modoPin = "carrera";
+        let borradorCorredores = [];
+        let ventanaOperadorRef = null;
+        let ventanaExtraRef = null;
+
+        const inputDorsal = document.getElementById("input-dorsal");
+        const bannerAlistamiento = document.getElementById("banner-alistamiento");
+        const bannerFinalizada = document.getElementById("banner-finalizada");
+        const toastMini = document.getElementById("toast-mini");
+        const tituloDisplay = document.getElementById("titulo-display");
+        const tituloInput = document.getElementById("titulo-input");
+        const btnCarrera = document.getElementById("btn-carrera");
+        const splitMenu = document.getElementById("split-menu");
+        const miniControlsBar = document.getElementById("mini-controls-bar");
+        const miniControls = document.getElementById("mini-controls");
+        const btnRevealMini = document.getElementById("btn-reveal-mini");
+        const cornerBox = document.getElementById("corner-box");
+        const projectionRestoreBar = document.getElementById("projection-restore-bar");
+        const runnersModal = document.getElementById("runners-modal");
+        const draftDorsal = document.getElementById("draft-dorsal");
+        const draftNombre = document.getElementById("draft-nombre");
+        const runnersDraftList = document.getElementById("runners-draft-list");
+        const runnersMsg = document.getElementById("runners-msg");
+        const pinModal = document.getElementById("pin-modal");
+        const pinInput = document.getElementById("pin-input");
+        const pinError = document.getElementById("pin-error");
+        const dnfBox = document.getElementById("dnf-box");
+        const dnfDorsalInput = document.getElementById("dnf-dorsal-input");
+
+        function cargarEstado() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            try {
+                const s = JSON.parse(raw);
+                tituloEvento = s.tituloEvento || "Control de Carrera";
+                carreraActiva = Boolean(s.carreraActiva);
+                carreraFinalizada = Boolean(s.carreraFinalizada);
+                corredores = Array.isArray(s.corredores) ? s.corredores : datosIniciales.map(d => ({ ...d }));
+                vueltaActual = Number.isFinite(s.vueltaActual) ? s.vueltaActual : 0;
+                historialLlegadas = Array.isArray(s.historialLlegadas) ? s.historialLlegadas : [];
+                ultimaHoraProcesada = Number.isFinite(s.ultimaHoraProcesada) ? s.ultimaHoraProcesada : new Date().getHours();
+                pausaTs = s.pausaTs || null;
+                tiempoVueltaCongelado = s.tiempoVueltaCongelado || "00:00";
+                modoProyeccionPublico = Boolean(s.modoProyeccionPublico);
+                tresBotonesOcultos = Boolean(s.tresBotonesOcultos);
+            } catch (_) {}
+        }
+	const URL_SERVIDOR_ESTADO = "http://127.0.0.1:5000/api/estado";
+
+	function enviarEstadoAlServidor(payload) {
+    		fetch(URL_SERVIDOR_ESTADO, {
+        		method: "POST",
+       		 headers: { "Content-Type": "application/json" },
+       		 body: JSON.stringify(payload)
+    		}).catch(() => {});
+	}
+
+        function guardarEstado(notificar = true) {
+            const payload = {
+                tituloEvento,
+                carreraActiva,
+                carreraFinalizada,
+                corredores,
+                vueltaActual,
+                historialLlegadas,
+                ultimaHoraProcesada,
+                pausaTs,
+                tiempoVueltaCongelado,
+                modoProyeccionPublico,
+                tresBotonesOcultos
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+	    enviarEstadoAlServidor(payload);
+            if (notificar && canal) {
+                canal.postMessage({ type: "sync" });
+            }
+        }
+
+        if (canal) {
+            canal.onmessage = function(ev) {
+                if (ev.data && ev.data.type === "sync") {
+                    cargarEstado();
+                    aplicarTitulo();
+                    actualizarBotonCarrera();
+                    aplicarModoProyeccionUI();
+                    renderizarTabla();
+                }
+            };
+        }
+
+        window.addEventListener("storage", function(ev) {
+            if (ev.key === STORAGE_KEY) {
+                cargarEstado();
+                aplicarTitulo();
+                actualizarBotonCarrera();
+                aplicarModoProyeccionUI();
+                renderizarTabla();
+            }
+        });
+
+        function ocultarTresBotones(ocultar) {
+            tresBotonesOcultos = Boolean(ocultar);
+            splitMenu.style.display = "none";
+            aplicarModoProyeccionUI();
+            guardarEstado();
+            if (!modoProyeccionPublico) inputDorsal.focus();
+        }
+
+        function alternarMenuDividir(event) {
+            event.stopPropagation();
+            splitMenu.style.display = splitMenu.style.display === "block" ? "none" : "block";
+        }
+
+        document.addEventListener("click", function(event) {
+            if (!event.target.closest(".split-wrap")) {
+                splitMenu.style.display = "none";
+            }
+        });
+
+        function aplicarModoProyeccionUI() {
+            if (modoProyeccionPublico) {
+                miniControlsBar.style.display = "none";
+                cornerBox.style.display = "none";
+                dnfBox.style.display = "none";
+                projectionRestoreBar.style.display = "flex";
+            } else {
+                miniControlsBar.style.display = "flex";
+                cornerBox.style.display = "flex";
+                projectionRestoreBar.style.display = "none";
+                if (tresBotonesOcultos) {
+                    miniControls.style.display = "none";
+                    btnRevealMini.style.display = "inline-block";
+                } else {
+                    miniControls.style.display = "flex";
+                    btnRevealMini.style.display = "none";
+                }
+            }
+        }
+
+        function regresarANormalidad() {
+            modoProyeccionPublico = false;
+            aplicarModoProyeccionUI();
+            guardarEstado();
+            if (ventanaOperadorRef && !ventanaOperadorRef.closed) {
+                ventanaOperadorRef.close();
+            }
+            if (ventanaExtraRef && !ventanaExtraRef.closed) {
+                ventanaExtraRef.close();
+            }
+            inputDorsal.focus();
+        }
+
+        function abrirVentanaOperador() {
+            splitMenu.style.display = "none";
+            modoProyeccionPublico = true;
+            aplicarModoProyeccionUI();
+            guardarEstado();
+
+            const w = window.open("", "VentanaOperadorCarrera", "width=560,height=640,left=40,top=40");
+            if (!w) {
+                mostrarAvisoBreve("Permite ventanas emergentes en el navegador");
+                return;
+            }
+            ventanaOperadorRef = w;
+            w.document.open();
+            w.document.write(htmlVentanaOperador());
+            w.document.close();
+        }
+
+        function abrirVentanaMasCorredores() {
+            splitMenu.style.display = "none";
+            const w = window.open("", "VentanaMasCorredores", "width=1100,height=720,left=120,top=80");
+            if (!w) {
+                mostrarAvisoBreve("Permite ventanas emergentes en el navegador");
+                return;
+            }
+            ventanaExtraRef = w;
+            w.document.open();
+            w.document.write(htmlVentanaMasCorredores());
+            w.document.close();
+        }
+
+        function htmlVentanaMasCorredores() {
+            return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Más Corredores</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px 24px; background: #0a0c0f; color: #f1f5f9; font-family: 'Segoe UI', Roboto, sans-serif; }
+  .head { display: flex; justify-content: space-between; align-items: center; background: #12161c; border: 1px solid #222934; border-left: 6px solid #e8590c; padding: 12px 18px; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+  .head h1 { margin: 0; font-size: 1.35rem; text-transform: uppercase; }
+  .head-right { display: flex; align-items: center; gap: 12px; }
+  .head .info { font-size: 0.9rem; color: #94a3b8; font-family: 'Consolas', monospace; }
+  .btn-fs-sm { background: #171c24; color: #cbd5e1; border: 1px solid #2f3a4b; padding: 4px 9px; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+  .btn-fs-sm:hover { background: #232c3a; color: #ffffff; }
+  .ctrl-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 0.85rem; color: #94a3b8; }
+  .ctrl-row input { width: 64px; background: #12161c; border: 1px solid #334155; color: #fff; padding: 4px 6px; font-family: 'Consolas', monospace; text-align: center; }
+  .wrap { background: #12161c; border: 1px solid #222934; overflow: auto; max-height: calc(100vh - 135px); }
+  table { width: 100%; border-collapse: collapse; }
+  th { position: sticky; top: 0; background: #171c24; color: #8b949e; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 1px; padding: 12px 16px; text-align: left; border-bottom: 1px solid #28313f; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td { padding: 13px 16px; font-size: 1.15rem; border-bottom: 1px solid #1b212b; }
+  .mono { font-family: 'Consolas', monospace; font-weight: 700; }
+  .st { display: inline-block; padding: 3px 9px; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; }
+  .st-espera { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid #64748b; }
+  .st-corriendo { background: rgba(232,89,12,0.2); color: #ffa94d; border: 1px solid #e8590c; }
+  .st-descanso { background: rgba(64,192,87,0.18); color: #69db7c; border: 1px solid #2f9e44; }
+  .st-eliminado { background: rgba(250,82,82,0.18); color: #ff8787; border: 1px solid #e03131; }
+  .rest { display: inline-block; padding: 4px 10px; font-family: 'Consolas', monospace; font-weight: 700; }
+  .rest-ok { background: rgba(64,192,87,0.22); color: #69db7c; border: 1px solid #2f9e44; }
+  .rest-low { background: rgba(250,82,82,0.28); color: #ff8787; border: 1px solid #fa5252; }
+  .muted { color: #475569; font-family: 'Consolas', monospace; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1 id="ex-title">Más Corredores</h1>
+    <div class="head-right">
+      <div class="info">Vuelta <span id="ex-vuelta">0</span> | Hora <span id="ex-hora">00:00:00</span></div>
+      <button class="btn-fs-sm" onclick="toggleFs()">Pantalla Completa</button>
+    </div>
+  </div>
+  <div class="ctrl-row">
+    <label for="ex-offset">Mostrar desde posición #:</label>
+    <input type="number" id="ex-offset" value="6" min="1">
+  </div>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Dorsal</th><th>Corredor</th><th>Estado</th>
+          <th class="num">Km / Vueltas</th><th class="num">Último Tiempo</th><th class="num">Descanso</th>
+        </tr>
+      </thead>
+      <tbody id="ex-body"></tbody>
+    </table>
+  </div>
+  <script>
+    const KEY = "${STORAGE_KEY}";
+    const DIST = ${DISTANCIA_VUELTA};
+    const ch = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("${CHANNEL_NAME}") : null;
+    function toggleFs() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen();
+    }
+    function fmt(s) { s = Math.max(0, Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+    function render() {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      const st = JSON.parse(raw);
+      const ahora = new Date();
+      document.getElementById("ex-title").innerText = (st.tituloEvento || "Control de Carrera") + " — Resto de Corredores";
+      document.getElementById("ex-vuelta").innerText = st.vueltaActual || 0;
+      document.getElementById("ex-hora").innerText = ahora.toLocaleTimeString('es-MX', { hour12: false });
+      const offset = Math.max(1, parseInt(document.getElementById("ex-offset").value) || 6);
+      const usados = (st.carreraFinalizada && st.pausaTs)
+        ? ((new Date(st.pausaTs).getMinutes()*60) + new Date(st.pausaTs).getSeconds())
+        : ((ahora.getMinutes()*60) + ahora.getSeconds());
+      const segDesc = Math.max(0, 3600 - usados);
+      const ord = [...(st.corredores || [])].sort((a,b) => {
+        if (a.estado === "eliminado" && b.estado !== "eliminado") return 1;
+        if (a.estado !== "eliminado" && b.estado !== "eliminado" && b.vueltas !== a.vueltas) return b.vueltas - a.vueltas;
+        if (a.estado !== "eliminado" && b.estado === "eliminado") return -1;
+        return (b.llegadaTs || 0) - (a.llegadaTs || 0);
+      }).slice(offset - 1);
+      const tb = document.getElementById("ex-body");
+      tb.innerHTML = "";
+      ord.forEach(c => {
+        const km = (c.vueltas * DIST).toFixed(3);
+        let eHtml = '<span class="st st-espera">EN ESPERA</span>';
+        if (c.estado === "corriendo") eHtml = '<span class="st st-corriendo">CORRIENDO</span>';
+        if (c.estado === "descanso") eHtml = '<span class="st st-descanso">DESCANSO</span>';
+        if (c.estado === "eliminado") eHtml = '<span class="st st-eliminado">DNF</span>';
+        let dHtml = '<span class="muted">--:--</span>';
+        if (st.carreraActiva && !st.carreraFinalizada && c.estado === "descanso") {
+          dHtml = '<span class="rest ' + (segDesc <= 180 ? 'rest-low' : 'rest-ok') + '">' + fmt(segDesc) + '</span>';
+        }
+        tb.innerHTML += '<tr><td class="mono">#' + c.dorsal + '</td><td><strong>' + c.nombre + '</strong></td><td>' + eHtml + '</td><td class="num mono">' + km + ' km / ' + c.vueltas + ' vts</td><td class="num mono">' + c.ultimoStr + '</td><td class="num">' + dHtml + '</td></tr>';
+      });
+    }
+    if (ch) ch.onmessage = e => { if (e.data && e.data.type === "sync") render(); };
+    window.addEventListener("storage", e => { if (e.key === KEY) render(); });
+    setInterval(render, 1000);
+    render();
+  <\/script>
+</body>
+</html>`;
+        }
+
+        function htmlVentanaOperador() {
+            return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Panel Operador</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: #0a0c0f; color: #f1f5f9; font-family: 'Segoe UI', Roboto, sans-serif; display: flex; flex-direction: column; gap: 14px; }
+  .panel { background: #12161c; border: 1px solid #222934; border-left: 5px solid #e8590c; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .title { font-size: 1rem; font-weight: 800; text-transform: uppercase; }
+  .sub { font-size: 0.85rem; color: #94a3b8; font-family: 'Consolas', monospace; }
+  button { border: none; padding: 7px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; color: #fff; background: #1e2530; border: 1px solid #334155; }
+  button:hover { background: #293342; }
+  .btn-fs-mini { padding: 4px 8px; font-size: 0.7rem; color: #cbd5e1; background: #171c24; border: 1px solid #2f3a4b; }
+  .btn-fs-mini:hover { background: #232c3a; color: #ffffff; }
+  .b-ok { background: #2b8a3e; border-color: #40c057; }
+  .b-warn { background: #9e1b24; border-color: #fa5252; }
+  .b-acc { background: #e8590c; border-color: #ffa94d; }
+  .input-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .input-bar input { width: 72px; background: #0a0c0f; border: 1px solid #334155; color: #fff; padding: 7px 8px; font-family: 'Consolas', monospace; font-size: 0.95rem; text-align: center; }
+  .status-line { font-size: 0.82rem; color: #8ce99a; min-height: 18px; font-weight: 700; }
+  .box { background: #12161c; border: 1px solid #222934; padding: 14px 16px; display: none; flex-direction: column; gap: 10px; }
+  .box h3 { margin: 0; font-size: 0.95rem; text-transform: uppercase; }
+  .add-row { display: flex; gap: 6px; }
+  .add-row input { background: #0a0c0f; border: 1px solid #334155; color: #fff; padding: 7px 8px; font-size: 0.88rem; }
+  .add-row input[type="number"] { width: 80px; font-family: 'Consolas', monospace; }
+  .add-row input[type="text"] { flex: 1; }
+  .list { max-height: 220px; overflow-y: auto; border: 1px solid #1e2631; background: #0d1015; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid #181e27; font-size: 0.9rem; }
+  .pin-row { display: flex; gap: 6px; align-items: center; }
+  .pin-row input { width: 90px; background: #0a0c0f; border: 1px solid #334155; color: #fff; padding: 6px 8px; font-family: 'Consolas', monospace; text-align: center; }
+  .err { color: #ff8787; font-size: 0.8rem; font-weight: 700; min-height: 16px; }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <div class="top-row">
+      <div>
+        <div class="title" id="op-title">Control Operador</div>
+        <div class="sub">Estado: <span id="op-st">EN ESPERA</span> | Vuelta <span id="op-v">0</span></div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <button class="btn-fs-mini" onclick="toggleFs()">Pantalla Completa</button>
+        <button id="op-btn-race" class="b-ok" onclick="pedirPin('carrera')">Iniciar Carrera</button>
+        <button onclick="abrirMenuCorredores()">Menú Corredores</button>
+        <button onclick="regresarNormal()">Salir de Proyección</button>
+      </div>
+    </div>
+
+    <div class="input-bar">
+      <input type="number" id="op-dorsal" placeholder="#" onkeydown="if(event.key==='Enter')marcarLlegada()">
+      <button class="b-acc" onclick="marcarLlegada()">OK</button>
+      <button onclick="cambiarTitulo()">Título</button>
+      <button onclick="deshacer()">Undo</button>
+      <button onclick="marcarDnf()">DNF</button>
+      <button onclick="simularHora()">+1H</button>
+      <button onclick="exportarCsv()">CSV</button>
+    </div>
+
+    <div class="status-line" id="op-msg"></div>
+  </div>
+
+  <div class="box" id="op-runners-box">
+    <h3>Agregar / Eliminar Corredores</h3>
+    <div class="add-row">
+      <input type="number" id="op-new-d" placeholder="Dorsal">
+      <input type="text" id="op-new-n" placeholder="Nombre">
+      <button class="b-ok" onclick="addDraft()">Agregar</button>
+    </div>
+    <div class="list" id="op-draft-list"></div>
+    <div class="pin-row">
+      <input type="password" inputmode="numeric" id="op-pin-runners" placeholder="PIN 195">
+      <button class="b-acc" onclick="confirmarCorredores()">Confirmar</button>
+      <button onclick="document.getElementById('op-runners-box').style.display='none'">Cerrar</button>
+    </div>
+    <div class="err" id="op-runners-err"></div>
+  </div>
+
+  <div class="box" id="op-pin-box">
+    <h3 id="op-pin-title">PIN de Carrera</h3>
+    <div class="pin-row">
+      <input type="password" inputmode="numeric" id="op-pin-race" placeholder="PIN 195" onkeydown="if(event.key==='Enter')confirmarCarreraPin()">
+      <button class="b-acc" onclick="confirmarCarreraPin()">Confirmar</button>
+      <button onclick="document.getElementById('op-pin-box').style.display='none'">Cancelar</button>
+    </div>
+    <div class="err" id="op-pin-err"></div>
+  </div>
+
+  <script>
+    const KEY = "${STORAGE_KEY}";
+    const PIN = "${PIN_ACCESO}";
+    const DIST = ${DISTANCIA_VUELTA};
+    const ch = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("${CHANNEL_NAME}") : null;
+    let draft = [];
+
+    function toggleFs() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen();
+    }
+    function readState() { return JSON.parse(localStorage.getItem(KEY) || "{}"); }
+    function writeState(st) {
+      localStorage.setItem(KEY, JSON.stringify(st));
+      if (ch) ch.postMessage({ type: "sync" });
+      refreshUI();
+    }
+    function msg(t) { document.getElementById("op-msg").innerText = t; }
+    function fmt(s) { s = Math.max(0, Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+
+    function refreshUI() {
+      const st = readState();
+      document.getElementById("op-title").innerText = st.tituloEvento || "Control de Carrera";
+      document.getElementById("op-v").innerText = st.vueltaActual || 0;
+      const b = document.getElementById("op-btn-race");
+      if (st.carreraActiva && !st.carreraFinalizada) {
+        document.getElementById("op-st").innerText = "EN CURSO";
+        b.innerText = "Cancelar Carrera"; b.className = "b-warn";
+      } else if (st.carreraFinalizada) {
+        document.getElementById("op-st").innerText = "FINALIZADA";
+        b.innerText = "Cancelar Carrera"; b.className = "b-warn";
+      } else {
+        document.getElementById("op-st").innerText = "EN ESPERA";
+        b.innerText = "Iniciar Carrera"; b.className = "b-ok";
+      }
+    }
+
+    function pedirPin() {
+      document.getElementById("op-pin-err").innerText = "";
+      document.getElementById("op-pin-race").value = "";
+      const st = readState();
+      document.getElementById("op-pin-title").innerText = (!st.carreraActiva && !st.carreraFinalizada) ? "Iniciar Carrera (PIN)" : "Cancelar Carrera (PIN)";
+      document.getElementById("op-pin-box").style.display = "flex";
+      document.getElementById("op-pin-race").focus();
+    }
+
+    function confirmarCarreraPin() {
+      if (document.getElementById("op-pin-race").value.trim() !== PIN) {
+        document.getElementById("op-pin-err").innerText = "PIN incorrecto";
+        return;
+      }
+      const st = readState();
+      if (!st.carreraActiva && !st.carreraFinalizada) {
+        st.carreraActiva = true; st.carreraFinalizada = false; st.pausaTs = null; st.tiempoVueltaCongelado = "00:00";
+        st.vueltaActual = 1; st.historialLlegadas = []; st.ultimaHoraProcesada = new Date().getHours();
+        st.corredores = (st.corredores || []).map(c => ({ ...c, estado: "corriendo", vueltas: 0, ultimoStr: "-", llegadaTs: null, recienteHasta: 0 }));
+        msg("Carrera iniciada");
+      } else {
+        st.carreraActiva = false; st.carreraFinalizada = false; st.pausaTs = null; st.tiempoVueltaCongelado = "00:00";
+        st.vueltaActual = 0; st.historialLlegadas = [];
+        st.corredores = (st.corredores || []).map(c => ({ ...c, estado: "espera", vueltas: 0, ultimoStr: "-", llegadaTs: null, recienteHasta: 0 }));
+        msg("Carrera cancelada");
+      }
+      document.getElementById("op-pin-box").style.display = "none";
+      writeState(st);
+    }
+
+    function marcarLlegada() {
+      const inp = document.getElementById("op-dorsal");
+      const d = parseInt(inp.value); inp.value = ""; inp.focus();
+      if (isNaN(d)) return;
+      const st = readState();
+      if (!st.carreraActiva || st.carreraFinalizada) { msg("Carrera no activa"); return; }
+      const c = (st.corredores || []).find(x => x.dorsal === d);
+      if (!c || c.estado !== "corriendo") { msg("Dorsal no disponible"); return; }
+      const ahora = new Date();
+      const tStr = fmt((ahora.getMinutes()*60) + ahora.getSeconds());
+      st.historialLlegadas = st.historialLlegadas || [];
+      st.historialLlegadas.push({ dorsal: c.dorsal, vueltaAnterior: c.vueltas, estadoAnterior: c.estado, ultimoStrAnterior: c.ultimoStr, llegadaTsAnterior: c.llegadaTs });
+      c.estado = "descanso"; c.vueltas += 1; c.ultimoStr = tStr; c.llegadaTs = ahora.getTime(); c.recienteHasta = ahora.getTime() + 12000;
+      msg("#" + d + " registrado (" + tStr + ")");
+      writeState(st);
+    }
+
+    function deshacer() {
+      const st = readState();
+      const u = (st.historialLlegadas || []).pop();
+      if (!u) { msg("Nada que deshacer"); return; }
+      const c = (st.corredores || []).find(x => x.dorsal === u.dorsal);
+      if (c) {
+        if (st.carreraFinalizada) { st.carreraFinalizada = false; st.carreraActiva = true; st.pausaTs = null; }
+        c.vueltas = u.vueltaAnterior; c.estado = u.estadoAnterior; c.ultimoStr = u.ultimoStrAnterior; c.llegadaTs = u.llegadaTsAnterior; c.recienteHasta = 0;
+        msg("Deshecho #" + c.dorsal);
+        writeState(st);
+      }
+    }
+
+    function marcarDnf() {
+      const d = parseInt(document.getElementById("op-dorsal").value);
+      document.getElementById("op-dorsal").value = "";
+      if (isNaN(d)) { msg("Escribe dorsal y pulsa DNF"); return; }
+      const st = readState();
+      const c = (st.corredores || []).find(x => x.dorsal === d);
+      if (c && c.estado !== "eliminado") {
+        c.estado = "eliminado"; c.llegadaTs = null; c.recienteHasta = 0;
+        if ((st.corredores || []).length > 0 && st.corredores.every(x => x.estado === "eliminado")) {
+          const ahora = new Date();
+          st.carreraFinalizada = true; st.carreraActiva = false; st.pausaTs = ahora.getTime();
+          st.tiempoVueltaCongelado = fmt((ahora.getMinutes()*60) + ahora.getSeconds());
+        }
+        msg("#" + d + " en DNF");
+        writeState(st);
+      }
+    }
+
+    function simularHora() {
+      const st = readState();
+      if (!st.carreraActiva || st.carreraFinalizada) return;
+      st.vueltaActual = (st.vueltaActual || 1) + 1;
+      (st.corredores || []).forEach(c => {
+        if (c.estado === "corriendo") { c.estado = "eliminado"; c.llegadaTs = null; }
+        else if (c.estado === "descanso") { c.estado = "corriendo"; c.llegadaTs = null; }
+      });
+      if ((st.corredores || []).length > 0 && st.corredores.every(x => x.estado === "eliminado")) {
+        const ahora = new Date();
+        st.carreraFinalizada = true; st.carreraActiva = false; st.pausaTs = ahora.getTime();
+        st.tiempoVueltaCongelado = fmt((ahora.getMinutes()*60) + ahora.getSeconds());
+      }
+      msg("Vuelta " + st.vueltaActual);
+      writeState(st);
+    }
+
+    function cambiarTitulo() {
+      const st = readState();
+      const n = prompt("Nuevo título:", st.tituloEvento || "Control de Carrera");
+      if (n && n.trim()) { st.tituloEvento = n.trim(); writeState(st); }
+    }
+
+    function exportarCsv() {
+      const st = readState();
+      const filas = [["Dorsal","Corredor","Estado","Vueltas","Distancia_km","Ultimo_Tiempo"]];
+      (st.corredores || []).forEach(c => filas.push([c.dorsal, '"' + c.nombre + '"', c.estado.toUpperCase(), c.vueltas, (c.vueltas*DIST).toFixed(3), c.ultimoStr]));
+      const blob = new Blob([filas.map(r => r.join(",")).join("\\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "resultados.csv"; a.click();
+    }
+
+    function abrirMenuCorredores() {
+      const st = readState();
+      draft = (st.corredores || []).map(x => ({ ...x }));
+      document.getElementById("op-pin-runners").value = "";
+      document.getElementById("op-runners-err").innerText = "";
+      renderDraft();
+      document.getElementById("op-runners-box").style.display = "flex";
+    }
+
+    function addDraft() {
+      const d = parseInt(document.getElementById("op-new-d").value);
+      const n = document.getElementById("op-new-n").value.trim();
+      if (isNaN(d) || d <= 0 || !n) { document.getElementById("op-runners-err").innerText = "Datos inválidos"; return; }
+      if (draft.some(x => x.dorsal === d)) { document.getElementById("op-runners-err").innerText = "Dorsal repetido"; return; }
+      const st = readState();
+      draft.push({ dorsal: d, nombre: n, estado: (st.carreraActiva && !st.carreraFinalizada) ? "corriendo" : "espera", vueltas: 0, ultimoStr: "-", llegadaTs: null, recienteHasta: 0 });
+      document.getElementById("op-new-d").value = ""; document.getElementById("op-new-n").value = "";
+      document.getElementById("op-runners-err").innerText = "";
+      renderDraft();
+    }
+
+    function delDraft(d) { draft = draft.filter(x => x.dorsal !== d); renderDraft(); }
+
+    function renderDraft() {
+      const box = document.getElementById("op-draft-list");
+      box.innerHTML = "";
+      draft.forEach(c => {
+        box.innerHTML += '<div class="item"><span>#' + c.dorsal + ' - ' + c.nombre + '</span><button class="b-warn" onclick="delDraft(' + c.dorsal + ')">Quitar</button></div>';
+      });
+    }
+
+    function confirmarCorredores() {
+      if (document.getElementById("op-pin-runners").value.trim() !== PIN) {
+        document.getElementById("op-runners-err").innerText = "PIN incorrecto";
+        return;
+      }
+      const st = readState();
+      st.corredores = draft.map(x => ({ ...x }));
+      document.getElementById("op-runners-box").style.display = "none";
+      msg("Corredores guardados");
+      writeState(st);
+    }
+
+    function regresarNormal() {
+      const st = readState();
+      st.modoProyeccionPublico = false;
+      writeState(st);
+      window.close();
+    }
+
+    if (ch) ch.onmessage = e => { if (e.data && e.data.type === "sync") refreshUI(); };
+    setInterval(refreshUI, 1000);
+    refreshUI();
+  <\/script>
+</body>
+</html>`;
+        }
+
+        function aplicarTitulo() {
+            tituloDisplay.innerText = tituloEvento;
+            document.title = tituloEvento;
+        }
+
+        function activarEdicionTitulo() {
+            if (modoProyeccionPublico) return;
+            tituloDisplay.style.display = "none";
+            tituloInput.style.display = "inline-block";
+            tituloInput.value = tituloEvento;
+            tituloInput.focus();
+            tituloInput.select();
+        }
+
+        function manejarTeclaTitulo(event) {
+            if (event.key === "Enter") {
+                guardarTitulo();
+            } else if (event.key === "Escape") {
+                tituloInput.style.display = "none";
+                tituloDisplay.style.display = "block";
+                inputDorsal.focus();
+            }
+        }
+
+        function guardarTitulo() {
+            if (tituloInput.style.display === "none") return;
+            const nuevo = tituloInput.value.trim();
+            if (nuevo !== "") {
+                tituloEvento = nuevo;
+                aplicarTitulo();
+                guardarEstado();
+            }
+            tituloInput.style.display = "none";
+            tituloDisplay.style.display = "block";
+            inputDorsal.focus();
+        }
+
+        function actualizarBotonCarrera() {
+            const estadoTxt = document.getElementById("estado-carrera-txt");
+            if (carreraActiva && !carreraFinalizada) {
+                btnCarrera.innerText = "Cancelar Carrera";
+                btnCarrera.className = "btn-mini-discreto btn-mini-cancel";
+                estadoTxt.innerText = "EN CURSO";
+            } else if (carreraFinalizada) {
+                btnCarrera.innerText = "Cancelar Carrera";
+                btnCarrera.className = "btn-mini-discreto btn-mini-cancel";
+                estadoTxt.innerText = "FINALIZADA";
+            } else {
+                btnCarrera.innerText = "Iniciar Carrera";
+                btnCarrera.className = "btn-mini-discreto btn-mini-start";
+                estadoTxt.innerText = "EN ESPERA";
+            }
+            bannerFinalizada.style.display = carreraFinalizada ? "block" : "none";
+        }
+
+        function abrirModalCorredores() {
+            if (modoProyeccionPublico) return;
+            borradorCorredores = corredores.map(c => ({ ...c }));
+            runnersMsg.innerText = "";
+            draftDorsal.value = "";
+            draftNombre.value = "";
+            renderizarBorradorCorredores();
+            runnersModal.style.display = "flex";
+            draftDorsal.focus();
+        }
+
+        function cerrarModalCorredores() {
+            runnersModal.style.display = "none";
+            runnersMsg.innerText = "";
+            inputDorsal.focus();
+        }
+
+        function manejarTeclaDraft(event) {
+            if (event.key === "Enter") {
+                agregarCorredorBorrador();
+            } else if (event.key === "Escape") {
+                cerrarModalCorredores();
+            }
+        }
+
+        function agregarCorredorBorrador() {
+            const dorsal = parseInt(draftDorsal.value);
+            const nombre = draftNombre.value.trim();
+
+            if (isNaN(dorsal) || dorsal <= 0 || nombre === "") {
+                runnersMsg.innerText = "Ingresa un dorsal válido y un nombre.";
+                return;
+            }
+            if (borradorCorredores.some(c => c.dorsal === dorsal)) {
+                runnersMsg.innerText = `El dorsal #${dorsal} ya está en la lista.`;
+                return;
+            }
+
+            const estadoInicial = carreraActiva && !carreraFinalizada ? "corriendo" : "espera";
+            borradorCorredores.push({
+                dorsal,
+                nombre,
+                estado: estadoInicial,
+                vueltas: 0,
+                ultimoStr: "-",
+                llegadaTs: null,
+                recienteHasta: 0
+            });
+
+            runnersMsg.innerText = "";
+            draftDorsal.value = "";
+            draftNombre.value = "";
+            renderizarBorradorCorredores();
+            draftDorsal.focus();
+        }
+
+        function eliminarCorredorBorrador(dorsal) {
+            borradorCorredores = borradorCorredores.filter(c => c.dorsal !== dorsal);
+            runnersMsg.innerText = "";
+            renderizarBorradorCorredores();
+        }
+
+        function renderizarBorradorCorredores() {
+            runnersDraftList.innerHTML = "";
+            if (borradorCorredores.length === 0) {
+                runnersDraftList.innerHTML = `<div class="runner-draft-item"><span class="muted">Sin corredores en la lista</span></div>`;
+                return;
+            }
+            borradorCorredores.forEach(c => {
+                runnersDraftList.innerHTML += `
+                    <div class="runner-draft-item">
+                        <span><strong class="mono">#${c.dorsal}</strong> — ${c.nombre}</span>
+                        <button class="btn-del-draft" onclick="eliminarCorredorBorrador(${c.dorsal})">Eliminar</button>
+                    </div>
+                `;
+            });
+        }
+
+        function solicitarPinParaCorredores() {
+            modoPin = "corredores";
+            pinError.innerText = "";
+            pinInput.value = "";
+            document.getElementById("pin-modal-titulo").innerText = "Confirmar Corredores";
+            document.getElementById("pin-modal-desc").innerText = "Ingresa el PIN para guardar los cambios de corredores.";
+            pinModal.style.display = "flex";
+            pinInput.focus();
+        }
+
+        function abrirModalPinCarrera() {
+            if (modoProyeccionPublico) return;
+            modoPin = "carrera";
+            pinError.innerText = "";
+            pinInput.value = "";
+            if (!carreraActiva && !carreraFinalizada) {
+                document.getElementById("pin-modal-titulo").innerText = "Iniciar Carrera";
+                document.getElementById("pin-modal-desc").innerText = "Ingresa el PIN para iniciar la carrera.";
+            } else {
+                document.getElementById("pin-modal-titulo").innerText = "Cancelar Carrera";
+                document.getElementById("pin-modal-desc").innerText = "Ingresa el PIN para cancelar y volver a espera.";
+            }
+            pinModal.style.display = "flex";
+            pinInput.focus();
+        }
+
+        function cerrarModalPin() {
+            pinModal.style.display = "none";
+            pinInput.value = "";
+            pinError.innerText = "";
+            inputDorsal.focus();
+        }
+
+        function manejarTeclaPin(event) {
+            if (event.key === "Enter") {
+                validarPin();
+            } else if (event.key === "Escape") {
+                cerrarModalPin();
+            }
+        }
+
+        function validarPin() {
+            if (pinInput.value.trim() !== PIN_ACCESO) {
+                pinError.innerText = "PIN incorrecto.";
+                pinInput.select();
+                return;
+            }
+
+            if (modoPin === "corredores") {
+                corredores = borradorCorredores.map(c => ({ ...c }));
+                cerrarModalPin();
+                cerrarModalCorredores();
+                verificarFinPorDnfTotal();
+                guardarEstado();
+                renderizarTabla();
+                mostrarAvisoBreve("Corredores actualizados");
+                return;
+            }
+
+            if (!carreraActiva && !carreraFinalizada) {
+                carreraActiva = true;
+                carreraFinalizada = false;
+                pausaTs = null;
+                tiempoVueltaCongelado = "00:00";
+                vueltaActual = 1;
+                historialLlegadas = [];
+                ultimaHoraProcesada = new Date().getHours();
+                corredores = corredores.map(c => ({
+                    ...c,
+                    estado: "corriendo",
+                    vueltas: 0,
+                    ultimoStr: "-",
+                    llegadaTs: null,
+                    recienteHasta: 0
+                }));
+                cerrarModalPin();
+                actualizarBotonCarrera();
+                mostrarAvisoBreve("Carrera iniciada - Vuelta 1");
+                guardarEstado();
+                renderizarTabla();
+            } else {
+                carreraActiva = false;
+                carreraFinalizada = false;
+                pausaTs = null;
+                tiempoVueltaCongelado = "00:00";
+                vueltaActual = 0;
+                historialLlegadas = [];
+                corredores = corredores.map(c => ({
+                    ...c,
+                    estado: "espera",
+                    vueltas: 0,
+                    ultimoStr: "-",
+                    llegadaTs: null,
+                    recienteHasta: 0
+                }));
+                cerrarModalPin();
+                actualizarBotonCarrera();
+                mostrarAvisoBreve("Carrera cancelada");
+                guardarEstado();
+                renderizarTabla();
+            }
+        }
+
+        function verificarFinPorDnfTotal() {
+            if (!carreraActiva || carreraFinalizada || corredores.length === 0) return;
+            const todosDnf = corredores.every(c => c.estado === "eliminado");
+            if (todosDnf) {
+                const ahora = new Date();
+                const segTranscurridos = (ahora.getMinutes() * 60) + ahora.getSeconds();
+
+                carreraFinalizada = true;
+                carreraActiva = false;
+                pausaTs = ahora.getTime();
+                tiempoVueltaCongelado = fmtMMSS(segTranscurridos);
+
+                corredores.forEach(c => {
+                    c.recienteHasta = 0;
+                });
+
+                actualizarBotonCarrera();
+                mostrarAvisoBreve("Todos en DNF - Carrera pausada");
+                guardarEstado();
+            }
+        }
+
+        function mostrarAvisoBreve(texto) {
+            if (modoProyeccionPublico) return;
+            toastMini.innerText = texto;
+            toastMini.style.display = "block";
+            clearTimeout(mostrarAvisoBreve._t);
+            mostrarAvisoBreve._t = setTimeout(() => {
+                toastMini.style.display = "none";
+            }, 2500);
+        }
+
+        function alternarPantallaCompleta() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen();
+            }
+            if (!modoProyeccionPublico) inputDorsal.focus();
+        }
+
+        document.addEventListener("keydown", function(event) {
+            if (modoProyeccionPublico) return;
+            if (pinModal.style.display === "flex" || runnersModal.style.display === "flex") return;
+            if (document.activeElement === tituloInput) return;
+            if (document.activeElement === dnfDorsalInput) return;
+            if (document.activeElement !== inputDorsal && /^[0-9]$/.test(event.key)) {
+                inputDorsal.focus();
+            }
+        });
+
+        inputDorsal.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                registrarDesdeBoton();
+            }
+        });
+
+        function registrarDesdeBoton() {
+            const dorsal = parseInt(inputDorsal.value);
+            if (!isNaN(dorsal)) {
+                registrarLlegada(dorsal);
+                inputDorsal.value = "";
+                inputDorsal.focus();
+            }
+        }
+
+        function fmtMMSS(segTotal) {
+            const s = Math.max(0, Math.floor(segTotal));
+            return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        }
+
+        function segDescansoRestante(ahora) {
+            if (carreraFinalizada && pausaTs) {
+                const pausaDate = new Date(pausaTs);
+                const usadosPausa = (pausaDate.getMinutes() * 60) + pausaDate.getSeconds();
+                return Math.max(0, 3600 - usadosPausa);
+            }
+            const usados = (ahora.getMinutes() * 60) + ahora.getSeconds();
+            return Math.max(0, 3600 - usados);
+        }
+
+        function registrarLlegada(dorsal) {
+            if (carreraFinalizada || !carreraActiva) {
+                mostrarAvisoBreve("Carrera no activa");
+                return;
+            }
+            const c = corredores.find(x => x.dorsal === dorsal);
+            if (!c) {
+                mostrarAvisoBreve(`Dorsal #${dorsal} no existe`);
+                return;
+            }
+            if (c.estado !== "corriendo") {
+                mostrarAvisoBreve(`#${dorsal} no está corriendo`);
+                return;
+            }
+
+            const ahora = new Date();
+            const segVuelta = (ahora.getMinutes() * 60) + ahora.getSeconds();
+            const tiempoStr = fmtMMSS(segVuelta);
+
+            historialLlegadas.push({
+                dorsal: c.dorsal,
+                vueltaAnterior: c.vueltas,
+                estadoAnterior: c.estado,
+                ultimoStrAnterior: c.ultimoStr,
+                llegadaTsAnterior: c.llegadaTs
+            });
+
+            c.estado = "descanso";
+            c.vueltas += 1;
+            c.ultimoStr = tiempoStr;
+            c.llegadaTs = ahora.getTime();
+            c.recienteHasta = ahora.getTime() + 12000;
+
+            mostrarAvisoBreve(`#${c.dorsal} registrado (${tiempoStr})`);
+            guardarEstado();
+            renderizarTabla();
+        }
+
+        function deshacerUltimaLlegada() {
+            const ultimo = historialLlegadas.pop();
+            if (!ultimo) {
+                mostrarAvisoBreve("Nada que deshacer");
+                return;
+            }
+            const c = corredores.find(x => x.dorsal === ultimo.dorsal);
+            if (c) {
+                if (carreraFinalizada) {
+                    carreraFinalizada = false;
+                    carreraActiva = true;
+                    pausaTs = null;
+                    actualizarBotonCarrera();
+                }
+                c.vueltas = ultimo.vueltaAnterior;
+                c.estado = ultimo.estadoAnterior;
+                c.ultimoStr = ultimo.ultimoStrAnterior;
+                c.llegadaTs = ultimo.llegadaTsAnterior;
+                c.recienteHasta = 0;
+                mostrarAvisoBreve(`Deshecha llegada #${c.dorsal}`);
+                guardarEstado();
+                renderizarTabla();
+            }
+            inputDorsal.focus();
+        }
+
+        function abrirDnfEsquina() {
+            if (modoProyeccionPublico) return;
+            if (carreraFinalizada || !carreraActiva) {
+                mostrarAvisoBreve("Carrera no activa");
+                return;
+            }
+            toastMini.style.display = "none";
+            dnfBox.style.display = "flex";
+            dnfDorsalInput.value = "";
+            dnfDorsalInput.focus();
+        }
+
+        function cerrarDnfEsquina() {
+            dnfBox.style.display = "none";
+            dnfDorsalInput.value = "";
+            inputDorsal.focus();
+        }
+
+        function manejarTeclaDnf(event) {
+            if (event.key === "Enter") {
+                confirmarDnfEsquina();
+            } else if (event.key === "Escape") {
+                cerrarDnfEsquina();
+            }
+        }
+
+        function confirmarDnfEsquina() {
+            const dorsal = parseInt(dnfDorsalInput.value);
+            if (isNaN(dorsal)) {
+                cerrarDnfEsquina();
+                return;
+            }
+            const c = corredores.find(x => x.dorsal === dorsal);
+            cerrarDnfEsquina();
+            if (c && c.estado !== "eliminado") {
+                c.estado = "eliminado";
+                c.llegadaTs = null;
+                c.recienteHasta = 0;
+                mostrarAvisoBreve(`#${c.dorsal} marcado DNF`);
+                verificarFinPorDnfTotal();
+                guardarEstado();
+                renderizarTabla();
+            } else {
+                mostrarAvisoBreve(`Dorsal #${dorsal} no válido para DNF`);
+            }
+        }
+
+        function procesarCambioDeHora() {
+            if (!carreraActiva || carreraFinalizada) return;
+            vueltaActual += 1;
+            corredores.forEach(c => {
+                if (c.estado === "corriendo") {
+                    c.estado = "eliminado";
+                    c.llegadaTs = null;
+                } else if (c.estado === "descanso") {
+                    c.estado = "corriendo";
+                    c.llegadaTs = null;
+                }
+            });
+            verificarFinPorDnfTotal();
+            if (!carreraFinalizada) {
+                mostrarAvisoBreve(`Inicio vuelta ${vueltaActual}`);
+            }
+            guardarEstado();
+            renderizarTabla();
+        }
+
+        function forzarSiguienteHora() {
+            if (!carreraActiva || carreraFinalizada) {
+                mostrarAvisoBreve("Carrera no activa");
+                return;
+            }
+            procesarCambioDeHora();
+            inputDorsal.focus();
+        }
+
+        function exportarCSV() {
+            const filas = [["Dorsal", "Corredor", "Estado", "Vueltas", "Distancia_km", "Ultimo_Tiempo"]];
+            corredores.forEach(c => {
+                const dist = (c.vueltas * DISTANCIA_VUELTA).toFixed(3);
+                filas.push([c.dorsal, `"${c.nombre}"`, c.estado.toUpperCase(), c.vueltas, dist, c.ultimoStr]);
+            });
+            const csv = filas.map(r => r.join(",")).join("\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `resultados_vuelta_${vueltaActual}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            inputDorsal.focus();
+        }
+
+        function actualizarAlistamiento(minRest, segRest) {
+            if (!carreraActiva || carreraFinalizada) {
+                bannerAlistamiento.style.display = "none";
+                return;
+            }
+            const paraSalir = corredores.filter(c => c.estado === "descanso" || c.estado === "corriendo");
+            if (minRest < 3 && paraSalir.length > 0) {
+                const falt = fmtMMSS((minRest * 60) + segRest);
+                bannerAlistamiento.style.display = "block";
+                bannerAlistamiento.innerText = `SALIDA EN ${falt}`;
+            } else {
+                bannerAlistamiento.style.display = "none";
+            }
+        }
+
+        function renderizarTabla() {
+            const ahora = new Date();
+            const ahoraMs = ahora.getTime();
+            const segDesc = segDescansoRestante(ahora);
+
+            const tbody = document.getElementById("tabla-corredores");
+            tbody.innerHTML = "";
+
+            const activos = corredores.filter(c => c.estado === "corriendo" || c.estado === "descanso").length;
+            const maxVueltas = corredores.reduce((m, c) => Math.max(m, c.vueltas), 0);
+
+            document.getElementById("vuelta-global").innerText = vueltaActual;
+            document.getElementById("activos-global").innerText = activos;
+            document.getElementById("lider-global").innerText = `${maxVueltas} vts`;
+
+            const ordenados = [...corredores].sort((a, b) => {
+                if (a.estado === "eliminado" && b.estado !== "eliminado") return 1;
+                if (a.estado !== "eliminado" && b.estado === "eliminado") return -1;
+                if (b.vueltas !== a.vueltas) return b.vueltas - a.vueltas;
+                return (b.llegadaTs || 0) - (a.llegadaTs || 0);
+            });
+
+            ordenados.forEach(c => {
+                const esNuevo = carreraActiva && !carreraFinalizada && c.recienteHasta && ahoraMs < c.recienteHasta;
+                const km = (c.vueltas * DISTANCIA_VUELTA).toFixed(3);
+
+                let estadoHtml = `<span class="st st-espera">EN ESPERA</span>`;
+                if (c.estado === "corriendo") estadoHtml = `<span class="st st-corriendo">CORRIENDO</span>`;
+                if (c.estado === "descanso") estadoHtml = `<span class="st st-descanso">DESCANSO</span>`;
+                if (c.estado === "eliminado") estadoHtml = `<span class="st st-eliminado">DNF</span>`;
+
+                let descansoHtml = `<span class="muted">--:--</span>`;
+                if (carreraActiva && !carreraFinalizada && c.estado === "descanso") {
+                    const cls = segDesc <= 180 ? "rest-low" : "rest-ok";
+                    descansoHtml = `<span class="rest ${cls}">${fmtMMSS(segDesc)}</span>`;
+                }
+
+                const focoHtml = esNuevo
+                    ? `<span class="lamp-wrap"><span class="lamp"></span>LLEGADA</span>`
+                    : "";
+
+                tbody.innerHTML += `
+                    <tr class="${esNuevo ? "row-new" : ""}">
+                        <td class="mono dorsal">#${c.dorsal}</td>
+                        <td><span class="nombre">${c.nombre}</span>${focoHtml}</td>
+                        <td>${estadoHtml}</td>
+                        <td class="num mono">${km} km / ${c.vueltas} vts</td>
+                        <td class="num mono">${c.ultimoStr}</td>
+                        <td class="num">${descansoHtml}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function tick() {
+            const ahora = new Date();
+            const minRest = 59 - ahora.getMinutes();
+            const segRest = 59 - ahora.getSeconds();
+
+            document.getElementById("reloj").innerText = ahora.toLocaleTimeString('es-MX', { hour12: false });
+
+            if (carreraActiva && !carreraFinalizada) {
+                const segTranscurridos = (ahora.getMinutes() * 60) + ahora.getSeconds();
+                document.getElementById("tiempo-vuelta").innerText = fmtMMSS(segTranscurridos);
+            } else if (carreraFinalizada) {
+                document.getElementById("tiempo-vuelta").innerText = tiempoVueltaCongelado;
+            } else {
+                document.getElementById("tiempo-vuelta").innerText = "00:00";
+            }
+
+            actualizarAlistamiento(minRest, segRest);
+
+            if (carreraActiva && !carreraFinalizada && ahora.getHours() !== ultimaHoraProcesada) {
+                ultimaHoraProcesada = ahora.getHours();
+                procesarCambioDeHora();
+            } else {
+                renderizarTabla();
+            }
+        }
+
+        cargarEstado();
+        aplicarTitulo();
+        actualizarBotonCarrera();
+        aplicarModoProyeccionUI();
+        setInterval(tick, 1000);
+        tick();
+    </script>
+</body>
+</html>
